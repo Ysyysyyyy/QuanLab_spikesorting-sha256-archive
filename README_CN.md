@@ -1,4 +1,4 @@
-# 多通道在体细胞外电生理尖峰脉冲分选套件 (In-Vivo Ephys Suite)
+# NeuroFlow Ephys (`neuroflow_ephys` / 多通道在体细胞外电生理尖峰脉冲分选套件)
 
 [![Python 3.10–3.11](https://img.shields.io/badge/python-3.10%20%7C%203.11-blue.svg)](pyproject.toml)
 [![SpikeInterface](https://img.shields.io/badge/SpikeInterface-%E2%89%A50.105.0-teal.svg)](https://github.com/SpikeInterface/spikeinterface)
@@ -7,7 +7,22 @@
 
 > **语言切换 (Language)**: [English (README.md)](README.md) | **简体中文 (当前)**
 
-面向在体细胞外多通道电生理记录的标准化、全官方 API 尖峰脉冲分选（Spike Sorting）、MClust 格式无损迁移与 Phy 2.1 交互式核验套件，完整覆盖**高密度刚性硅探针**、**连续宽频微丝四极管**、**在线阈值截断切片（`.plx`）**以及 **MClust 4.4 历史归档数据**。
+**v2.0.0 (`neuroflow_ephys`, CLI: `nf-ephys`)**：面向在体细胞外多通道电生理记录的模块化、支持 NAS 跨机迁移与数据库编排的尖峰脉冲分选（Spike Sorting）、MClust 无损迁移与 Phy 2.1 交互式核验套件，完整覆盖**高密度刚性硅探针**、**连续宽频微丝四极管**、**在线阈值截断切片（`.plx`）**以及 **MClust 4.4 历史归档数据**。
+
+---
+
+## 0. v2.0.0 (`neuroflow_ephys`) 核心升级
+
+- **四层解耦架构**：
+  1. **存储 / NAS 路径层**（`.env` / `core/paths.py`）：通过 `EPHYS_DATA_ROOT`、`EPHYS_OUTPUT_ROOT`、`EPHYS_SCRATCH_ROOT`、`EPHYS_CATALOG_DB` 实现基于相对路径的跨主机与实验室 NAS 无缝迁移。
+  2. **纯计算核心包**（`src/neuroflow_ephys/`）：拆分 `config/`、`io/`、`probes/`、`preprocess/`、`sort/`、`postprocess/`、`export/`、`pipeline/`，以 Pydantic v2 (`PipelineConfig`) 与确定性 `param_hash()` 保障可复现性，并提供 `recipes/*.yaml` 标准配方。
+  3. **本地 SQLModel 目录库**（`catalog/models.py`、`catalog/store.py`）：10 张核心表（`Lab`、`Subject`、`Session`、`ProbeInsertion`、`Recording`、`ParamSet`、`PreprocessingRun`、`SortingRun`、`Curation`、`UnitMetric`），支持 `nf-ephys catalog sync-phy` 与 `nf-ephys catalog rebuild`。
+  4. **可选 DataJoint + Elements 关系层**（`catalog/dj_pipeline.py`、`docker/docker-compose.yml`）：支持 MySQL 8.0 与 `element-lab` / `element-animal` / `element-session`，并通过 `activate_pipeline()` 接入 `ProbeInsertion`、`Recording`、`ParamSet`、`SortingRun`。
+- **连续分选管线升级**：
+  - 新增 `highpass` / `bandpass` 滤波、`destripe`（IBL 空间去条纹）、`detect_and_remove_artifacts`（`saturation` / `envelope` + `artifact_method_kwargs`）及 `max_bad_channel_fraction` 熔断器（`allow_high_bad_fraction`）。
+  - 新增官方 **SpyKING CIRCUS 2 (`spykingcircus2`)** 与 **Lupin (`lupin`)** 分选引擎，并加入 `amplitude_scalings`、`l1` 模板相似度及 `remove_redundant_units` 后处理。
+- **零回归遗产保护**：5 套切片/MClust 引擎（`src/neuroflow_ephys/engines/`）与 Phy 插件（`plugins/invivo_tetrode_plugins.py`）保持逐字节不变，通过适配器与 `scripts/` 兼容封装接入新体系。
+- **跨 Agent 工程规范**：新增 `AGENTS.md`、`CLAUDE.md` 与架构决策记录（`docs/adr/0001..0004.md`）；退役手工 `.zip` 打包，全面采用 `pip install -e .` 与 GitHub Releases（完整保留 `v1.0.0` 与 `v1.1.0` 标签）。
 
 ---
 
@@ -41,32 +56,32 @@
 in_vivo_ephys_suite/
 ├── README.md                              # 英文主文档（GitHub 仓库首页）
 ├── README_CN.md                           # 简体中文完整文档（当前文件）
+├── AGENTS.md                              # 跨 Agent 统一架构与维护规范
+├── CLAUDE.md                              # 指向 AGENTS.md 的兼容入口
 ├── LICENSE                                # MIT 开源协议与第三方 GPL 组件声明
-├── pyproject.toml                         # PEP 621 包元信息与 ruff 规范配置
+├── pyproject.toml                         # PEP 621 包定义（neuroflow-ephys, CLI: nf-ephys）
 ├── requirements.txt                       # 经实测锁定的 pip 依赖清单
-├── environment.yml                        # Conda 虚拟环境配置文件
+├── environment.yml                        # 完整 Conda 虚拟环境配置文件
+├── .env.example                           # NAS / 存储四根目录环境变量模板
 ├── CHANGELOG.md                           # 版本变更日志
 ├── CONTRIBUTING.md                        # GitHub 贡献与依赖升级 PR 规范
-├── SCRIPT_ITERATION_HISTORY.md            # 完整工程迭代与验证档案
-├── .gitignore                             # Git 忽略规则（原始数据、输出目录、缓存）
-├── .github/
-│   ├── PULL_REQUEST_TEMPLATE.md           # PR 提交与自检清单模板
-│   └── workflows/ci.yml                   # GitHub Actions 语法与 AST 规范 CI
-├── sort_silicon_probe.py                  # 管线一：高密度硅探针（KS4 / MS5 / TDC2）
-├── sort_continuous_tetrode.py             # 管线二：连续宽频四极管（KS4 / MS5 / TDC2）
-├── sort_tetrode_snippets_ms5_aligned.py   # 管线三A：切片 + CubicSpline 对齐 + MS5 + SI 分析器
-├── sort_tetrode_snippets_ms5_scheme1.py   # 管线三B：切片 + Plan A 并集 + MS5 Scheme 1
-├── sort_tetrode_snippets_waveclus3.py     # 管线三C：切片 + Wave_clus 3.0 + MATLAB SPC
-├── sort_tetrode_snippets.py               # 管线三D：切片 + 严格四丝同时戳交集基线
-├── convert_mclust_to_phy.py               # 管线四：MClust 4.4 (.ntt/.t64/FD/*.clu) -> Phy 2.1.0
-├── invivo_tetrode_plugins.py              # Phy 2.1.0 插件：9 大全参数再分选引擎 + 动态指标
-├── install_phy_plugins.py                 # 一键插件与 C++ 二进制部署自检脚本
-├── launch_phy.py                          # Windows 防锁/防拦截 Phy 安全启动器
-├── cache_phy_waveforms.py                 # 存量结果 _phy_spikes_subset.*.npy 波形补缓存工具
-├── check_plx_duration.py                  # Plexon .plx 硬件头与时长诊断工具
-├── wTEMP.npz                              # Kilosort 4 通用模板离线回退文件
-├── bin/klustakwik.exe                     # 原生 MaskedKlustaKwik C++ 可执行程序
-└── wave_clus/                             # 官方 Wave_clus 3.0.3 MATLAB/SPC 组件包
+├── src/neuroflow_ephys/
+│   ├── core/                              # 兼容垫片、日志、清单、四根目录路径解析
+│   ├── config/                            # Pydantic v2 模型、param_hash()、YAML 加载
+│   ├── io/, probes/, preprocess/          # 数据读取、探针构建、滤波/去条纹/伪迹剔除
+│   ├── sort/, postprocess/, export/       # KS4/MS5/TDC2/SC2/Lupin、分析器、Phy 导出与钩子
+│   ├── pipeline/                          # 统一管线调度器
+│   ├── catalog/                           # 10 表 SQLModel SQLite 库 + DataJoint 管线层
+│   ├── engines/                           # 受保护的逐字节不变切片/MClust 遗产引擎
+│   └── cli.py                             # nf-ephys 命令（run, schema, catalog, sort-continuous, sort-snippets, convert-mclust, install-plugins）
+├── scripts/                               # 向后兼容的 CLI 薄封装与 Phy 辅助工具
+├── plugins/invivo_tetrode_plugins.py      # Phy 2.1.0 插件：9 大全参数再分选引擎 + 动态指标
+├── recipes/                               # 标准 YAML 配方（四极管、硅探针、切片、MClust）
+├── docker/docker-compose.yml              # 可选 DataJoint MySQL 8.0 容器编排
+├── env/                                   # 拆分环境定义（env-core.yml, env-phy.yml）
+├── tests/                                 # Pytest 测试集（配置路径、目录库、慢速端到端）
+├── docs/                                  # SCRIPT_ITERATION_HISTORY.md + docs/adr/0001..0004.md
+└── third_party/                           # wave_clus/, bin/klustakwik.exe, wTEMP.npz
 ```
 
 ### 管线选型快速决策矩阵
@@ -104,7 +119,23 @@ in_vivo_ephys_suite/
 ```bash
 conda env create -f environment.yml
 conda activate neurobiology_workflow
+pip install -e .
 ```
+
+亦提供拆分环境定义：[`env/env-core.yml`](env/env-core.yml) 与 [`env/env-phy.yml`](env/env-phy.yml)。
+
+### NAS 存储接入与 `nf-ephys` 快速命令
+
+将 `.env.example` 复制为 `.env` 并配置四根目录（`EPHYS_DATA_ROOT`、`EPHYS_OUTPUT_ROOT`、`EPHYS_SCRATCH_ROOT`、`EPHYS_CATALOG_DB`）后，即可使用标准配方或管理本地 SQLite 目录库：
+
+```bash
+nf-ephys run recipes/continuous_tetrode_ms5.yaml --set input.data_path=recording.rhd --set export.output_dir=out/session01
+nf-ephys catalog list
+nf-ephys catalog sync-phy --run-id <RUN_ID> --phy-dir out/session01/phy_export
+nf-ephys catalog rebuild
+```
+
+如需启用可选的 DataJoint + MySQL 8.0 关系型编排，可执行 `docker compose -f docker/docker-compose.yml up -d`。
 
 ### Pip 安装步骤（Python 3.10–3.11）
 

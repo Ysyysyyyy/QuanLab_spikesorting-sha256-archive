@@ -1,0 +1,22 @@
+# =============================================================================
+# env-phy.yml: Dedicated Stable Phy 2.1 Manual Curation GUI Environment
+# Pinned to NumPy < 2.0 for PyQt5 / OpenGL / phylib / joblib stability.
+# =============================================================================
+name: ephys-phy
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - numpy>=1.24,<2.0
+  - scipy>=1.11
+  - pandas>=2.0
+  - scikit-learn>=1.3
+  - matplotlib>=3.7
+  - pip
+  - pip:
+      - phy>=2.1.0
+      - phylib>=2.7.1
+      - PyQt5>=5.15.0
+      - umap-learn>=0.5.5
+      - hdbscan>=0.8.33

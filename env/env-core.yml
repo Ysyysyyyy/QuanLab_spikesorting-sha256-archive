@@ -1,0 +1,42 @@
+# =============================================================================
+# env-core.yml: Modern Compute, Sorting, NWB, Pynapple & Catalog Environment
+# Isolate GUI (`env-phy.yml`) separately to avoid NumPy 2.x / PyQt5 / Phy conflicts.
+# =============================================================================
+name: ephys-core
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pytorch>=2.4
+  - pytorch-cuda=12.4
+  - numpy>=2.0,<2.4
+  - scipy>=1.13
+  - pandas>=2.2
+  - scikit-learn>=1.5
+  - numba>=0.60
+  - matplotlib>=3.9
+  - h5py>=3.11
+  - pip
+  - pip:
+      - zarr>=2.18,<3.0
+      - spikeinterface[full]>=0.106.0
+      - probeinterface>=0.4.2
+      - neo>=0.14.0
+      - kilosort>=4.1.0
+      - faiss-cpu
+      - mountainsort5>=0.5.9
+      - isosplit6>=0.1.4
+      - pydantic>=2.8
+      - PyYAML>=6.0
+      - sqlmodel>=0.0.22
+      - pynwb>=3.0
+      - pynapple>=0.10
+      - datajoint>=0.14.6
+      - element-lab
+      - element-animal
+      - element-session
+      - pytest>=8.0
+      - ruff>=0.6

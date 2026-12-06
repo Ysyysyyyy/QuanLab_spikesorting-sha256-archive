@@ -3,27 +3,28 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "in-vivo-ephys-suite"
-version = "1.0.0"
-description = "Official SpikeInterface, MountainSort 5, Kilosort 4, Tridesclous 2, Wave_clus 3.0, MClust-to-Phy, and Phy 2.1 plugin suite for multi-channel in-vivo electrophysiology."
+name = "neuroflow-ephys"
+version = "2.0.0"
+description = "Modular, DataJoint/SQLModel-ready extracellular electrophysiology sorting, curation, and catalog suite."
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.10,<3.12"
+requires-python = ">=3.10,<3.13"
 keywords = [
     "electrophysiology",
     "spike-sorting",
     "spikeinterface",
     "kilosort4",
     "mountainsort5",
+    "spykingcircus2",
     "tridesclous2",
-    "wave_clus",
-    "mclust",
+    "datajoint",
+    "sqlmodel",
     "phy",
     "tetrode",
     "neuropixels",
 ]
 dependencies = [
-    "numpy>=1.24.0,<2.0.0",
+    "numpy>=1.24.0",
     "scipy>=1.10.0",
     "pandas>=2.0.0",
     "scikit-learn>=1.3.0",
@@ -32,29 +33,63 @@ dependencies = [
     "h5py>=3.8.0",
     "matplotlib>=3.7.0",
     "tqdm>=4.65.0",
+    "pydantic>=2.5.0",
+    "PyYAML>=6.0",
     "spikeinterface[full]>=0.105.0",
     "probeinterface>=0.4.0",
     "neo>=0.14.0",
-    "kilosort>=4.1.0",
     "mountainsort5>=0.5.0",
     "isosplit6>=0.1.4",
+]
+
+[project.optional-dependencies]
+catalog = [
+    "sqlmodel>=0.0.22",
+]
+datajoint = [
+    "datajoint>=0.14.6",
+    "element-lab",
+    "element-animal",
+    "element-session",
+]
+ks4 = [
+    "kilosort>=4.1.0",
+    "faiss-cpu",
+]
+nwb = [
+    "pynwb>=3.0",
+]
+bci = [
+    "pynapple>=0.10",
+]
+phy = [
     "phy>=2.1.0",
     "phylib>=2.7.1",
     "PyQt5>=5.15.0",
     "umap-learn>=0.5.5",
     "hdbscan>=0.8.33",
 ]
-
-[project.optional-dependencies]
 dev = [
     "pytest>=7.4",
     "ruff>=0.4",
 ]
 
+[project.scripts]
+nf-ephys = "neuroflow_ephys.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: end-to-end SpikeInterface sorting and phylib integration tests",
+]
+
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-exclude = ["df-trasnforms", "wave_clus", "__pycache__"]
+exclude = ["df-trasnforms", "third_party", "__pycache__"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]

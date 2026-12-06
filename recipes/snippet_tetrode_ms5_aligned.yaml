@@ -1,0 +1,16 @@
+# Plexon Online-Filtered Tetrode Snippets + MountainSort 5 Aligned (Protected Engine Adapter)
+kind: snippet
+snippet_variant: ms5_aligned
+metadata:
+  lab_name: quanlab
+  subject_id: sub-M01
+  session_id: ses-20261201
+  insertion_label: tetrode_snippets
+  brain_region: CA3
+input:
+  data_path: sub-M01/ses-20261201/ephys/recording.plx
+export:
+  output_dir: sub-M01/ses-20261201/phy_snippet_ms5_aligned
+legacy_args:
+  ms5_scheme: "3"
+  detect_threshold: 5.5

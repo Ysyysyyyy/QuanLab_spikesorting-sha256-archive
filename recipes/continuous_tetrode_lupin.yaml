@@ -1,0 +1,28 @@
+# Continuous Microwire Tetrode + Lupin (CPU SVD + Circus-OMP)
+kind: continuous
+metadata:
+  lab_name: quanlab
+  subject_id: sub-M01
+  session_id: ses-20261201
+  insertion_label: tetrode_array_0
+  brain_region: CA1
+input:
+  data_path: sub-M01/ses-20261201/ephys/recording.rhd
+  data_format: intan_rhd
+probe:
+  kind: tetrode
+  probe_pitch: 25.0
+  inter_tetrode_spacing: 300.0
+preprocess:
+  filter_type: bandpass
+  freq_min: 300.0
+  freq_max: 6000.0
+  denoising: cmr
+sorter:
+  name: lupin
+  detect_sign: -1
+  lupin_matching_engine: circus-omp
+postprocess:
+  similarity_method: l1
+export:
+  output_dir: sub-M01/ses-20261201/lupin_tetrode

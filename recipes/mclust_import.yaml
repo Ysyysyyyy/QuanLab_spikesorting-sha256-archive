@@ -1,0 +1,12 @@
+# Legacy MClust 4.4 Archive -> Phy 2.1.0 Import (Protected Engine Adapter)
+kind: mclust
+metadata:
+  lab_name: quanlab
+  subject_id: sub-M01
+  session_id: ses-20261201
+  insertion_label: tetrode_mclust
+  brain_region: CA3
+input:
+  data_path: sub-M01/ses-20261201/mclust_archive
+export:
+  output_dir: sub-M01/ses-20261201/phy_mclust_import

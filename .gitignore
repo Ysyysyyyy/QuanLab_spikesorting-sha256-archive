@@ -13,7 +13,6 @@ dist/
 # Virtual environments
 .venv/
 venv/
-env/
 
 # IDE & OS metadata
 .vscode/
@@ -37,6 +36,12 @@ Thumbs.db
 *.t64
 *.t32
 *.t
+
+# Environment secrets & local databases (never commit to Git)
+.env
+*.sqlite
+*.sqlite3
+*.db
 
 # Sorting outputs, temporary test folders, and release archives
 phy_*/

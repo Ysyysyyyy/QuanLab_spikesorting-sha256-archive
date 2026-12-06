@@ -1,0 +1,36 @@
+# High-Density Silicon Probe + Kilosort 4 (AIND-style Highpass + CMR + L1 Similarity)
+kind: continuous
+metadata:
+  lab_name: quanlab
+  subject_id: sub-M01
+  session_id: ses-20261201
+  insertion_label: np_0
+  brain_region: V1
+input:
+  data_path: sub-M01/ses-20261201/ephys/spikeglx_ap
+  data_format: spikeglx
+runtime:
+  n_jobs: 4
+  chunk_duration: 1s
+  use_scratch: true
+probe:
+  kind: silicon
+  probe_type: staggered
+  probe_pitch: 20.0
+preprocess:
+  apply_phase_shift: true
+  filter_type: highpass
+  freq_min: 300.0
+  artifact_removal: saturation
+  denoising: cmr
+  cache_preprocessed: true
+sorter:
+  name: kilosort4
+  nblocks: 1
+postprocess:
+  similarity_method: l1
+  remove_redundant_units: true
+export:
+  output_dir: sub-M01/ses-20261201/ks4_silicon
+  export_phy: true
+  copy_binary: true

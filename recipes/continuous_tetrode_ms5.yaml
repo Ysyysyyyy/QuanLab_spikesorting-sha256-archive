@@ -1,0 +1,40 @@
+# Continuous Microwire Tetrode + MountainSort 5 (Bidirectional Detection)
+kind: continuous
+metadata:
+  lab_name: quanlab
+  subject_id: sub-M01
+  session_id: ses-20261201
+  insertion_label: tetrode_array_0
+  brain_region: CA3
+input:
+  data_path: sub-M01/ses-20261201/ephys/recording.rhd
+  data_format: auto
+runtime:
+  n_jobs: 4
+  chunk_duration: 1s
+  use_scratch: true
+  keep_scratch: false
+  skip_if_exists: true
+  register_catalog: true
+probe:
+  kind: tetrode
+  probe_pitch: 25.0
+  inter_tetrode_spacing: 300.0
+preprocess:
+  filter_type: bandpass
+  freq_min: 300.0
+  freq_max: 6000.0
+  denoising: cmr
+  cache_preprocessed: true
+sorter:
+  name: mountainsort5
+  ms5_scheme: "1"
+  detect_sign: 0
+  detect_threshold: 5.5
+postprocess:
+  similarity_method: l1
+  remove_duplicated_spikes: false
+export:
+  output_dir: sub-M01/ses-20261201/ms5_tetrode
+  export_phy: true
+  copy_binary: true

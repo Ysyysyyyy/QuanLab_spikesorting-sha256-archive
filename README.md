@@ -1,4 +1,4 @@
-# In-Vivo Electrophysiology Spike Sorting Suite
+# NeuroFlow Ephys (`neuroflow_ephys` / In-Vivo Electrophysiology Suite)
 
 [![Python 3.10–3.11](https://img.shields.io/badge/python-3.10%20%7C%203.11-blue.svg)](pyproject.toml)
 [![SpikeInterface](https://img.shields.io/badge/SpikeInterface-%E2%89%A50.105.0-teal.svg)](https://github.com/SpikeInterface/spikeinterface)
@@ -7,7 +7,23 @@
 
 > **Language**: **English (Current)** | [简体中文 (README_CN.md)](README_CN.md)
 
-A standardized, official-API-first spike sorting, MClust-to-Phy conversion, and Phy 2.1 interactive curation suite for multi-channel in-vivo extracellular electrophysiology recordings (**Silicon Probes**, **Continuous Microwire Tetrodes**, **Online-Filtered Tetrode Snippets**, and **Legacy MClust 4.4 Archives**).
+**v2.0.0 (`neuroflow_ephys`, CLI: `nf-ephys`)**: A modular, NAS-portable, database-backed spike sorting, MClust-to-Phy conversion, and Phy 2.1 interactive curation suite for multi-channel in-vivo extracellular electrophysiology (**Silicon Probes**, **Continuous Microwire Tetrodes**, **Online-Filtered Tetrode Snippets**, and **Legacy MClust 4.4 Archives**).
+
+---
+
+## 0. What's New in v2.0.0 (`neuroflow_ephys`)
+
+- **4-Layer Decoupled Architecture**:
+  1. **Storage / NAS Layer** (`.env` / `core/paths.py`): Portable relative-path resolution across `EPHYS_DATA_ROOT`, `EPHYS_OUTPUT_ROOT`, `EPHYS_SCRATCH_ROOT`, and `EPHYS_CATALOG_DB`.
+  2. **Pure Compute Package** (`src/neuroflow_ephys/`): Composable modules (`config/`, `io/`, `probes/`, `preprocess/`, `sort/`, `postprocess/`, `export/`, `pipeline/`) validated by Pydantic v2 (`PipelineConfig`, deterministic `param_hash()`), plus `recipes/*.yaml`.
+  3. **Local SQLModel Catalog** (`catalog/models.py`, `catalog/store.py`): 10-table SQLite catalog (`Lab`, `Subject`, `Session`, `ProbeInsertion`, `Recording`, `ParamSet`, `PreprocessingRun`, `SortingRun`, `Curation`, `UnitMetric`) with `nf-ephys catalog sync-phy` and `nf-ephys catalog rebuild`.
+  4. **Optional DataJoint + Elements Relational Layer** (`catalog/dj_pipeline.py`, `docker/docker-compose.yml`): MySQL 8.0 + `element-lab`, `element-animal`, `element-session`, plus `ProbeInsertion`, `Recording`, `ParamSet`, and `SortingRun` via `activate_pipeline()`.
+- **Continuous Pipeline Upgrades**:
+  - `highpass` / `bandpass` filtering, `destripe` (IBL spatial destriping), `detect_and_remove_artifacts` (`saturation` / `envelope` + `artifact_method_kwargs`), and `max_bad_channel_fraction` circuit breaker (`allow_high_bad_fraction` override).
+  - Official **SpyKING CIRCUS 2 (`spykingcircus2`)** and **Lupin (`lupin`)** sorters alongside `kilosort4`, `mountainsort5`, and `tridesclous2`.
+  - `amplitude_scalings`, `l1` template similarity, and `remove_redundant_units` post-processing.
+- **Zero-Regression Legacy Preservation**: All 5 snippet/MClust engines (`src/neuroflow_ephys/engines/`) and the Phy plugin (`plugins/invivo_tetrode_plugins.py`) remain bit-for-bit untouched via Strangler-Fig adapters and thin CLI wrappers in `scripts/`.
+- **Agent-Agnostic Documentation**: Added `AGENTS.md`, `CLAUDE.md`, and Architecture Decision Records (`docs/adr/0001..0004.md`). Manual `.zip` distribution is retired in favor of `pip install -e .` and GitHub Releases (`v1.0.0` and `v1.1.0` tags preserved).
 
 ---
 
@@ -41,32 +57,32 @@ A standardized, official-API-first spike sorting, MClust-to-Phy conversion, and 
 in_vivo_ephys_suite/
 ├── README.md                              # English documentation (GitHub landing page)
 ├── README_CN.md                           # Chinese documentation (full mirror)
+├── AGENTS.md                              # Canonical repository spec for all AI agents
+├── CLAUDE.md                              # Thin pointer to AGENTS.md
 ├── LICENSE                                # MIT License + third-party GPL notices
-├── pyproject.toml                         # PEP 621 package & ruff lint configuration
+├── pyproject.toml                         # PEP 621 package (neuroflow-ephys, CLI: nf-ephys)
 ├── requirements.txt                       # Tested pip dependency pins
-├── environment.yml                        # Conda environment specification
+├── environment.yml                        # Full Conda environment specification
+├── .env.example                           # NAS / storage 4-root template
 ├── CHANGELOG.md                           # Versioned release notes
 ├── CONTRIBUTING.md                        # GitHub PR & dependency-upgrade workflow
-├── SCRIPT_ITERATION_HISTORY.md            # Detailed engineering & validation history
-├── .gitignore                             # Git exclusions (raw data, outputs, caches)
-├── .github/
-│   ├── PULL_REQUEST_TEMPLATE.md           # PR verification checklist
-│   └── workflows/ci.yml                   # Automated syntax & AST hygiene CI
-├── sort_silicon_probe.py                  # Track 1: High-density silicon probes (KS4 / MS5 / TDC2)
-├── sort_continuous_tetrode.py             # Track 2: Continuous tetrodes (KS4 / MS5 / TDC2)
-├── sort_tetrode_snippets_ms5_aligned.py   # Track 3A: Snippets + CubicSpline + MS5 + SI SortingAnalyzer
-├── sort_tetrode_snippets_ms5_scheme1.py   # Track 3B: Snippets + Plan A Union + MS5 Scheme 1
-├── sort_tetrode_snippets_waveclus3.py     # Track 3C: Snippets + Wave_clus 3.0 + MATLAB SPC
-├── sort_tetrode_snippets.py               # Track 3D: Snippets + strict 4-wire intersection baseline
-├── convert_mclust_to_phy.py               # Track 4: MClust 4.4 (.ntt/.t64/FD/*.clu) -> Phy 2.1.0
-├── invivo_tetrode_plugins.py              # Phy 2.1.0 plugin: 9 full-param engines + ClusterView metrics
-├── install_phy_plugins.py                 # One-click plugin & C++ binary installer
-├── launch_phy.py                          # Windows-safe Phy launcher with Traitlets 5.x hotfix
-├── cache_phy_waveforms.py                 # Retroactive _phy_spikes_subset.*.npy waveform cacher
-├── check_plx_duration.py                  # Plexon .plx hardware header & duration inspector
-├── wTEMP.npz                              # Kilosort 4 universal template fallback
-├── bin/klustakwik.exe                     # Native MaskedKlustaKwik C++ binary
-└── wave_clus/                             # Official Wave_clus 3.0.3 MATLAB/SPC distribution
+├── src/neuroflow_ephys/
+│   ├── core/                              # Compat guards, logging, manifest, 4-root paths
+│   ├── config/                            # Pydantic v2 models, param_hash(), YAML loader
+│   ├── io/, probes/, preprocess/          # Readers, probe builders, filter/destripe/artifacts
+│   ├── sort/, postprocess/, export/       # KS4/MS5/TDC2/SC2/Lupin, analyzer, Phy + hooks
+│   ├── pipeline/                          # Unified runner orchestrating all tracks
+│   ├── catalog/                           # 10-table SQLModel SQLite store + DataJoint layer
+│   ├── engines/                           # Protected bit-for-bit legacy snippet/MClust engines
+│   └── cli.py                             # nf-ephys CLI (run, schema, catalog, sort-continuous, sort-snippets, convert-mclust, install-plugins)
+├── scripts/                               # Thin backward-compatible CLI wrappers & Phy tools
+├── plugins/invivo_tetrode_plugins.py      # Phy 2.1.0 plugin: 9 full-param engines + ClusterView
+├── recipes/                               # Standard YAML recipes (tetrode, silicon, snippets, mclust)
+├── docker/docker-compose.yml              # Optional DataJoint MySQL 8.0 service
+├── env/                                   # Split Conda specs (env-core.yml, env-phy.yml)
+├── tests/                                 # Pytest suite (config/paths, catalog, slow E2E)
+├── docs/                                  # SCRIPT_ITERATION_HISTORY.md + docs/adr/0001..0004.md
+└── third_party/                           # wave_clus/, bin/klustakwik.exe, wTEMP.npz
 ```
 
 ### Quick Pipeline Decision Matrix
@@ -108,7 +124,23 @@ in_vivo_ephys_suite/
 ```bash
 conda env create -f environment.yml
 conda activate neurobiology_workflow
+pip install -e .
 ```
+
+Split environments are also provided in [`env/env-core.yml`](env/env-core.yml) and [`env/env-phy.yml`](env/env-phy.yml).
+
+### NAS Storage & Quick `nf-ephys` Usage
+
+Copy `.env.example` to `.env` and set your 4 root directories (`EPHYS_DATA_ROOT`, `EPHYS_OUTPUT_ROOT`, `EPHYS_SCRATCH_ROOT`, `EPHYS_CATALOG_DB`), then run recipes or query the SQLite catalog:
+
+```bash
+nf-ephys run recipes/continuous_tetrode_ms5.yaml --set input.data_path=recording.rhd --set export.output_dir=out/session01
+nf-ephys catalog list
+nf-ephys catalog sync-phy --run-id <RUN_ID> --phy-dir out/session01/phy_export
+nf-ephys catalog rebuild
+```
+
+For optional DataJoint + MySQL 8.0 orchestration, start `docker compose -f docker/docker-compose.yml up -d`.
 
 ### Pip Setup (Python 3.10–3.11)
 

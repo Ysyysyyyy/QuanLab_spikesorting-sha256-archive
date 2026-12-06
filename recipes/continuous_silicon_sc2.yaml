@@ -1,0 +1,31 @@
+# High-Density Silicon Probe + SpyKING CIRCUS 2 (CPU)
+kind: continuous
+metadata:
+  lab_name: quanlab
+  subject_id: sub-M01
+  session_id: ses-20261201
+  insertion_label: np_0
+  brain_region: M1
+input:
+  data_path: sub-M01/ses-20261201/ephys/recording.bin
+  data_format: binary
+  n_channels: 64
+  sampling_frequency: 30000.0
+  gain_to_uv: 0.195
+probe:
+  kind: silicon
+  probe_type: linear
+  probe_pitch: 20.0
+preprocess:
+  filter_type: bandpass
+  freq_min: 300.0
+  freq_max: 6000.0
+  denoising: cmr
+sorter:
+  name: spykingcircus2
+  detect_sign: -1
+  sc2_motion_correction: false
+postprocess:
+  similarity_method: l1
+export:
+  output_dir: sub-M01/ses-20261201/sc2_silicon

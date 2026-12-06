@@ -1,7 +1,24 @@
 # Changelog
 
-All notable changes to the **In-Vivo Electrophysiology Suite** are documented in this file.
-For detailed engineering notes, mathematical proofs, and real-data benchmark logs, see [`SCRIPT_ITERATION_HISTORY.md`](SCRIPT_ITERATION_HISTORY.md).
+All notable changes to the **In-Vivo Electrophysiology Suite (`neuroflow_ephys`)** are documented in this file.
+For detailed engineering notes, mathematical proofs, and real-data benchmark logs, see [`docs/SCRIPT_ITERATION_HISTORY.md`](docs/SCRIPT_ITERATION_HISTORY.md).
+
+## [2.0.0] - 2026-12-06
+
+### Added
+- **`neuroflow_ephys` Modular Package & `nf-ephys` CLI**: Refactored the suite into a `src/neuroflow_ephys/` PEP 621 package (`core/`, `config/`, `io/`, `probes/`, `preprocess/`, `sort/`, `postprocess/`, `export/`, `pipeline/`, `catalog/`, `engines/`) with `nf-ephys` subcommands (`run`, `schema`, `catalog`, `sort-continuous`, `sort-snippets`, `convert-mclust`, `install-plugins`) and standard `recipes/*.yaml` configurations (`PipelineConfig`).
+- **4-Layer NAS-Portable Storage & Relational Catalog**:
+  - Added `.env.example` and `core/paths.py` supporting `EPHYS_DATA_ROOT`, `EPHYS_OUTPUT_ROOT`, `EPHYS_SCRATCH_ROOT`, and `EPHYS_CATALOG_DB` with portable relative-path recording in `run_manifest.json`.
+  - Added 10-table SQLModel SQLite `CatalogStore` (`Lab`, `Subject`, `Session`, `ProbeInsertion`, `Recording`, `ParamSet`, `PreprocessingRun`, `SortingRun`, `Curation`, `UnitMetric`) with `sync_phy_curation()` and `rebuild_from_root()`.
+  - Added optional DataJoint + Elements (`element-lab`, `element-animal`, `element-session`, plus `ProbeInsertion`, `Recording`, `ParamSet`, `SortingRun` via `activate_pipeline()`) MySQL 8.0 integration (`catalog/dj_pipeline.py` and `docker/docker-compose.yml`).
+- **Continuous Preprocessing, Sorter & Post-Processing Upgrades**:
+  - Added `highpass`/`bandpass` selection, `destripe` (IBL spatial destriping), `detect_and_remove_artifacts` (`saturation`/`envelope` + `artifact_method_kwargs`), and `max_bad_channel_fraction` circuit breaker (`allow_high_bad_fraction`).
+  - Added official `spykingcircus2` and `lupin` continuous sorters, `amplitude_scalings`, `l1` template similarity, and `remove_redundant_units` post-processing.
+- **Agent-Agnostic Documentation & Split Envs**: Added `AGENTS.md`, `CLAUDE.md`, `docs/adr/0001..0004.md`, `env/env-core.yml`, `env/env-phy.yml`, and `tests/` (`pytest`).
+
+### Changed
+- Preserved all 5 legacy snippet/MClust engines (`src/neuroflow_ephys/engines/*.py`) and Phy plugin (`plugins/invivo_tetrode_plugins.py`) bit-for-bit via Strangler-Fig adapters and thin `scripts/` CLI wrappers.
+- Retired manual `invivo_ephys_preprocessing.zip` bundling in favor of `pip install -e .` and GitHub Releases (`v1.0.0` and `v1.1.0` tags preserved).
 
 ## [1.1.0] - 2026-12-02
 

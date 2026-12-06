@@ -70,7 +70,9 @@ def deploy_plugin_file() -> Path:
 
     dest_file = plugins_dir / "invivo_tetrode_plugins.py"
     script_dir = Path(__file__).resolve().parent
+    repo_dir = script_dir.parent
     candidates = [
+        repo_dir / "plugins" / "invivo_tetrode_plugins.py",
         script_dir / "invivo_tetrode_plugins.py",
         script_dir / "in_vivo_ephys_suite" / "invivo_tetrode_plugins.py",
         dest_file,
@@ -107,7 +109,9 @@ def deploy_klustakwik_binary() -> Path | None:
 
     dest_exe = phy_dir / "klustakwik.exe"
     script_dir = Path(__file__).resolve().parent
+    repo_dir = script_dir.parent
     candidates = [
+        repo_dir / "third_party" / "bin" / "klustakwik.exe",
         script_dir / "bin" / "klustakwik.exe",
         script_dir / "klustakwik.exe",
         script_dir / "in_vivo_ephys_suite" / "bin" / "klustakwik.exe",
@@ -164,7 +168,9 @@ def deploy_waveclus_spc_binary() -> Path | None:
     exe_name = _expected_spc_binary_name()
     dest_exe = phy_bin_dir / exe_name
     script_dir = Path(__file__).resolve().parent
+    repo_dir = script_dir.parent
     candidates = [
+        repo_dir / "third_party" / "wave_clus" / "SPC" / exe_name,
         script_dir / "wave_clus" / "SPC" / exe_name,
         script_dir / "in_vivo_ephys_suite" / "wave_clus" / "SPC" / exe_name,
         script_dir / "bin" / exe_name,

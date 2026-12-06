@@ -1,38 +1,14 @@
-# =============================================================================
-# environment.yml
-# =============================================================================
-# In-Vivo Extracellular Electrophysiology Spike Sorting Suite
-#
-# Supported Workflows:
-#   1. High-Density Silicon Probes (Kilosort 4 / MountainSort 5 / Tridesclous 2)
-#   2. Continuous Microwire Tetrodes (Shank-grouped KS4 / MS5 / TDC2)
-#   3. Online-Filtered Tetrode Snippets (MS5 Aligned / MS5 Scheme 1 / Wave_clus 3.0)
-#   4. MClust 4.4 (RunClustBatch + Manual Curation) -> Phy 2.1.0 Conversion
-#
-# INSTALLATION:
-#   conda env create -f environment.yml
-#   conda activate neurobiology_workflow
-#
-# GPU Acceleration Verification:
-#   python -c "import torch; print('CUDA Available:', torch.cuda.is_available(), '| Device:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU')"
-# =============================================================================
-
+# Legacy single-env template (for fresh desktop dual-env setup, use env/env-core.yml + env/env-phy.yml)
 name: neurobiology_workflow
-
 channels:
   - pytorch
   - nvidia
   - conda-forge
   - defaults
-
 dependencies:
-  - python>=3.10,<3.12
-
-  # PyTorch with CUDA support (GPU-accelerated Kilosort 4)
+  - python=3.11
   - pytorch>=2.1
   - pytorch-cuda=12.1
-
-  # Core scientific Python stack (pinned for SpikeInterface + Numba + Zarr stability)
   - numpy>=1.24,<2.0
   - scipy>=1.10
   - pandas>=2.0
@@ -41,9 +17,11 @@ dependencies:
   - numba>=0.58
   - h5py>=3.8
   - tqdm>=4.65
-
   - pip
   - pip:
+      - pydantic>=2.5
+      - PyYAML>=6.0
+      - sqlmodel>=0.0.22
       - zarr>=2.16,<3.0
       - spikeinterface[full]>=0.105.0
       - probeinterface>=0.4.0
@@ -56,3 +34,4 @@ dependencies:
       - PyQt5>=5.15.0
       - umap-learn>=0.5.5
       - hdbscan>=0.8.33
+      - -e .

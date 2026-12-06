@@ -2199,3 +2199,18 @@ Tridesclous 2 由 SpikeInterface 联合创始人兼首席架构师 Samuel Garcia
   - Test C（`sort_silicon_probe.py` + TDC2 `--remove-channels 0 --skip-bad-channel-detection --start-sec 0 --end-sec 12 --gain-to-uv 0.195`）：通过（`6` units，`15` 通道，`phylib` 验真通过）。
 - 同步更新 `README.md`、`README_CN.md`、`CHANGELOG.md`（`v1.1.0`），重建 `invivo_ephys_preprocessing.zip`（`testzip() == None`）并推送至 GitHub `origin/main`。
 
+---
+
+## 第三十五阶段：`neuroflow_ephys` 四层架构模块化重构、`SQLModel`/DataJoint 目录库与 `nf-ephys` CLI 落地 (`v2.0.0`, 2026-12-06)
+
+### 1. 四层解耦架构与目录规范化
+1. **标准包结构重构**：通过 `git mv` 将仓库重整为 `src/neuroflow_ephys/`（`core/`, `config/`, `io/`, `probes/`, `preprocess/`, `sort/`, `postprocess/`, `export/`, `pipeline/`, `catalog/`, `engines/`）、`scripts/`、`plugins/`、`recipes/`、`docker/`、`env/`、`tests/`、`docs/`、`third_party/`，退役手工 `invivo_ephys_preprocessing.zip`，改用 `pip install -e .` 与 GitHub Releases（完整保留 `v1.0.0` 与 `v1.1.0` 标签）。
+2. **NAS 跨机四根目录存储协议**：在 `core/paths.py` 与 `.env.example` 中定义 `EPHYS_DATA_ROOT`、`EPHYS_OUTPUT_ROOT`、`EPHYS_SCRATCH_ROOT`、`EPHYS_CATALOG_DB`，将相对路径持久化至 `run_manifest.json` 与数据库。
+3. **10 表 SQLModel 目录库与 DataJoint 扩展**：新增 `catalog/models.py`（`Lab`、`Subject`、`Session`、`ProbeInsertion`、`Recording`、`ParamSet`、`PreprocessingRun`、`SortingRun`、`Curation`、`UnitMetric`）与 `catalog/store.py`（支持 `nf-ephys catalog sync-phy` 与无损 `nf-ephys catalog rebuild`），以及可选 `catalog/dj_pipeline.py` + `docker/docker-compose.yml`（MySQL 8.0 + `element-lab`/`animal`/`session` + `ProbeInsertion`/`Recording`/`ParamSet`/`SortingRun`）。
+
+### 2. 连续分选升级与遗产零回归保护
+- 连续管线新增 `highpass`/`bandpass`、`destripe`、`detect_and_remove_artifacts`（`saturation`/`envelope` + `artifact_method_kwargs`）、`max_bad_channel_fraction` 熔断器、官方 `spykingcircus2` 与 `lupin` 分选器、`amplitude_scalings`、`l1` 模板相似度及 `remove_redundant_units`。
+- 5 套切片/MClust 引擎（`src/neuroflow_ephys/engines/*.py`）与 Phy 插件（`plugins/invivo_tetrode_plugins.py`）通过绞杀者模式（Strangler-Fig）保持 SHA-256 逐字节不变。
+- 新增 `AGENTS.md`、`CLAUDE.md`、`docs/adr/0001..0004.md` 与 `tests/`（覆盖配置路径、SQLModel 目录库及 `mountainsort5` / `spykingcircus2` / `lupin` / `destripe` / `artifact` / 熔断器端到端 `pytest` 测试）。
+
+

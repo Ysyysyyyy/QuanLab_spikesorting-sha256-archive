@@ -1,0 +1,21 @@
+services:
+  db:
+    image: datajoint/mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DJ_PASS:-change_me_local_dev}
+    ports:
+      - "${DJ_PORT:-3306}:3306"
+    volumes:
+      - dj_mysql_data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_bin
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+volumes:
+  dj_mysql_data:
